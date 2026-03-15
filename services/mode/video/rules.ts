@@ -1,7 +1,7 @@
 import { VideoModelRules, VideoConstraints } from "../types";
 
 export const videoModels = [
-  "Sora2",
+  "Sora 2",
   "Veo 3.1 Fast",
   "Veo 3.1 Pro",
   "海螺2.0",
@@ -17,6 +17,11 @@ export const videoModels = [
   "Wan2.5",
   "Doubao Video",
   "Grok video 3",
+  "Runway",
+  "Pika",
+  "Pixverse",
+  "Higgsfield",
+  "Vidu",
 ];
 export const videoDurations = [
   "3s",

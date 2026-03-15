@@ -20,6 +20,8 @@ export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelRules> = {
     hasPromptExtend: true,
   },
   Qwenedit: { resolutions: ["1k"], ratios: DEFAULT_RATIOS },
+  Ideogram: { resolutions: ["1k", "2k"], ratios: DEFAULT_RATIOS },
+  Recraft: { resolutions: ["1k", "2k"], ratios: DEFAULT_RATIOS },
 };
 
 export const getImageModelRules = (modelName: string): ImageModelRules => {

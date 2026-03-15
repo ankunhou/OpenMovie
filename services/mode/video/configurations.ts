@@ -9,7 +9,6 @@ import { generateMinimaxVideo } from "./minimax";
 import { generateSeedanceVideo } from "./seedance";
 import { generateKlingO1Video, generateKlingStandardVideo } from "./kling";
 import { generateAlibailianVideo } from "./alibailian";
-import { fetchThirdParty, constructUrl } from "../network";
 
 // --- Base Rules ---
 const BASE_RATIOS = ["1:1", "3:4", "4:3", "9:16", "16:9"];
@@ -38,86 +37,17 @@ export const Sora2Handler = {
     maxInputImages: 2,
   },
   generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    const {
-      inputImages = [],
-      aspectRatio = "16:9",
-      resolution = "720p",
-      duration = "8s",
-    } = params;
-
-    // 映射 duration 到 Sora 的参数格式
-    const durationMap: Record<string, string> = {
-      "4s": "4",
-      "8s": "8",
-      "12s": "12",
-    };
-    const durationValue = durationMap[duration] || "8";
-
-    // 映射分辨率到 Sora 的 size 参数
-    const sizeMap: Record<string, string> = {
-      "16:9-720p": "1280x720",
-      "16:9-1080p": "1792x1024",
-      "9:16-720p": "720x1280",
-      "9:16-1080p": "1024x1792",
-    };
-    const sizeKey = `${aspectRatio}-${resolution}`;
-    const sizeValue = sizeMap[sizeKey] || "1280x720";
-
-    const messages: any[] = [];
-
-    if (inputImages.length > 0) {
-      const content: any[] = [];
-
-      // 添加提示词
-      content.push({
-        type: "text",
-        text: prompt || "Generate a video from these images",
-      });
-
-      // 添加图片
-      inputImages.forEach((img: string) => {
-        content.push({ type: "image_url", image_url: { url: img } });
-      });
-      messages.push({ role: "user", content });
-    } else {
-      const effectivePrompt = prompt || "Generate a video";
-      messages.push({ role: "user", content: effectivePrompt });
-    }
-
-    // 将参数放在 payload 的顶层
-    const payload: any = {
-      model: cfg.modelId,
-      messages,
-      stream: false,
-      duration: durationValue,
-      size: sizeValue,
-      images: inputImages.length > 0 ? inputImages : undefined,
-    };
-
-    const url = constructUrl(cfg.baseUrl, cfg.endpoint);
-    console.log("[Sora 2] Request URL:", url);
-    console.log(
-      "[Sora 2] Duration input:",
-      duration,
-      "=> Duration value:",
-      durationValue,
+    return await generateGenericVideo(
+      cfg,
+      { id: cfg.modelId, name: "Sora 2", type: "VIDEO_GEN_STD" } as any,
+      "Sora 2",
+      prompt,
+      params.aspectRatio || "16:9",
+      params.resolution || "720p",
+      params.duration || "8s",
+      params.inputImages || [],
+      params.isStartEndMode || false,
     );
-    console.log("[Sora 2] Size key:", sizeKey, "=> Size value:", sizeValue);
-    console.log("[Sora 2] Payload:", JSON.stringify(payload, null, 2));
-
-    const res = await fetchThirdParty(url, "POST", payload, cfg, {
-      timeout: 600000,
-    });
-
-    console.log("[Sora 2] Response:", JSON.stringify(res, null, 2));
-
-    const content = res.choices?.[0]?.message?.content;
-    if (!content) {
-      console.error("[Sora 2] No content in response:", res);
-      throw new Error("No video URL returned from Sora 2");
-    }
-
-    return content;
   },
 };
 
@@ -423,4 +353,9 @@ export const VIDEO_HANDLERS: Record<string, any> = {
   "Wan2.5": WanHandler,
 
   "Grok video 3": Grok3Handler,
+  Runway: KlingStandardHandler,
+  Pika: KlingStandardHandler,
+  Pixverse: KlingStandardHandler,
+  Higgsfield: KlingStandardHandler,
+  Vidu: KlingStandardHandler,
 };

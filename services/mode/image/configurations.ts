@@ -177,4 +177,6 @@ export const IMAGE_HANDLERS: Record<string, any> = {
   MJ: MJHandler,
   Zimage: ZimageHandler,
   Qwenedit: QwenEditHandler,
+  Ideogram: Flux2Handler,
+  Recraft: Flux2Handler,
 };

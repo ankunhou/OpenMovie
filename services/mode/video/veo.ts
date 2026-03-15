@@ -13,38 +13,33 @@ export const generateGenericVideo = async (
   isStartEndMode: boolean,
 ): Promise<string> => {
   const targetUrl = constructUrl(config.baseUrl, config.endpoint);
+  const durationSeconds = parseInt(duration, 10) || parseInt(duration.replace("s", ""), 10) || 5;
   const payload: any = {
     model: config.modelId,
-    prompt: prompt,
+    prompt,
     aspect_ratio: aspectRatio,
-    resolution: resolution,
-    duration: duration,
+    resolution: resolution.toUpperCase(),
+    duration: durationSeconds,
   };
 
   if (inputImages.length > 0) {
-    if (isStartEndMode) {
-      payload.image_url = inputImages[0];
-      if (inputImages.length > 1) {
-        payload.last_frame_image = inputImages[inputImages.length - 1];
-        payload.tail_image = inputImages[inputImages.length - 1];
-      }
-    } else {
-      payload.image_url = inputImages[0];
-    }
-
+    payload.images = inputImages;
     payload.image_urls = inputImages;
+    payload.image_url = inputImages[0];
+
+    if (isStartEndMode && inputImages.length > 1) {
+      payload.last_frame_image = inputImages[inputImages.length - 1];
+      payload.tail_image = inputImages[inputImages.length - 1];
+    }
 
     if (modelDef.type === "KLING") {
       payload.src_image = inputImages[0];
-      if (isStartEndMode && inputImages.length > 1) {
-        payload.tail_image = inputImages[inputImages.length - 1];
-      }
     }
   }
 
-  if (modelName.includes("Veo") || modelName.includes("Sora")) {
-    payload.quality = resolution;
-    if (duration) payload.seconds = parseInt(duration);
+  if (modelName.includes("Sora")) {
+    payload.size = resolution === "1080p" ? "large" : "small";
+    payload.orientation = aspectRatio === "9:16" ? "portrait" : "landscape";
   }
 
   const res = await fetchThirdParty(targetUrl, "POST", payload, config, {
@@ -52,32 +47,31 @@ export const generateGenericVideo = async (
     retries: 3,
   });
 
-  if (res.url || res.data?.[0]?.url || res.data?.url) {
-    return res.url || res.data?.[0]?.url || res.data?.url;
+  if (res.url || res.data?.[0]?.url || res.data?.url || res.data?.output) {
+    return res.url || res.data?.[0]?.url || res.data?.url || res.data?.output;
   }
 
   const taskId = res.id || res.task_id || res.data?.id || res.data?.task_id;
   if (!taskId) throw new Error("No Task ID returned");
 
   const qUrl = config.queryEndpoint
-    ? constructUrl(config.baseUrl, config.queryEndpoint)
+    ? constructUrl(config.baseUrl, config.queryEndpoint.replace("{id}", taskId))
     : `${targetUrl}/${taskId}`;
 
   let attempts = 0;
   while (attempts < 120) {
     await new Promise((r) => setTimeout(r, 5000));
     try {
-      const check = await fetchThirdParty(
-        qUrl.includes(taskId) ||
-          (config.queryEndpoint && config.queryEndpoint.includes("{id}"))
-          ? qUrl
-          : `${qUrl}?task_id=${taskId}`,
-        "GET",
-        null,
-        config,
-        { timeout: 10000 },
-      );
-      const status = (check.status || check.task_status || check.state || "")
+      const check = await fetchThirdParty(qUrl, "GET", null, config, {
+        timeout: 10000,
+      });
+      const status = (
+        check.status ||
+        check.task_status ||
+        check.state ||
+        check.data?.status ||
+        ""
+      )
         .toString()
         .toUpperCase();
 
@@ -86,11 +80,13 @@ export const generateGenericVideo = async (
         if (check.output?.url) return check.output.url;
         if (check.result?.url) return check.result.url;
         if (check.data?.url) return check.data.url;
+        if (check.data?.output) return check.data.output;
+        if (Array.isArray(check.data?.outputs) && check.data.outputs[0]) {
+          return check.data.outputs[0];
+        }
         if (check.data?.video?.url) return check.data.video.url;
         if (check.video?.url) return check.video.url;
-        if (Array.isArray(check.data) && check.data[0]?.url)
-          return check.data[0].url;
-        if (check.data?.video?.url) return check.data.video.url;
+        if (Array.isArray(check.data) && check.data[0]?.url) return check.data[0].url;
       } else if (["FAIL", "FAILED", "FAILURE", "ERROR"].includes(status)) {
         throw new Error(
           `Video Gen failed: ${check.fail_reason || check.error || "Unknown error"}`,
