@@ -1,12 +1,11 @@
-
 export enum NodeType {
-  TEXT_TO_IMAGE = 'TEXT_TO_IMAGE',
-  TEXT_TO_VIDEO = 'TEXT_TO_VIDEO',
-  IMAGE_TO_IMAGE = 'IMAGE_TO_IMAGE',
-  IMAGE_TO_VIDEO = 'IMAGE_TO_VIDEO',
-  START_END_TO_VIDEO = 'START_END_TO_VIDEO',
-  CREATIVE_DESC = 'CREATIVE_DESC',
-  ORIGINAL_IMAGE = 'ORIGINAL_IMAGE',
+  TEXT_TO_IMAGE = "TEXT_TO_IMAGE",
+  TEXT_TO_VIDEO = "TEXT_TO_VIDEO",
+  IMAGE_TO_IMAGE = "IMAGE_TO_IMAGE",
+  IMAGE_TO_VIDEO = "IMAGE_TO_VIDEO",
+  START_END_TO_VIDEO = "START_END_TO_VIDEO",
+  CREATIVE_DESC = "CREATIVE_DESC",
+  ORIGINAL_IMAGE = "ORIGINAL_IMAGE",
 }
 
 export interface NodeData {
@@ -17,7 +16,7 @@ export interface NodeData {
   width: number;
   height: number;
   title: string;
-  
+
   // State
   prompt?: string;
   imageSrc?: string; // Result or Input (Active Selection)
@@ -25,7 +24,7 @@ export interface NodeData {
   outputArtifacts?: string[]; // History/Batch results
   isLoading?: boolean;
   isStackOpen?: boolean; // UI State for expanded gallery
-  
+
   // Configs
   aspectRatio?: string;
   resolution?: string;
@@ -34,7 +33,7 @@ export interface NodeData {
   model?: string;
   promptOptimize?: boolean; // Prompt Extension/Optimization switch
   swapFrames?: boolean; // For START_END_TO_VIDEO: swap first/last frame order
-  
+
   // Creative Desc specific
   optimizedPrompt?: string;
 
@@ -54,7 +53,13 @@ export interface CanvasTransform {
   k: number; // Scale
 }
 
-export type DragMode = 'NONE' | 'PAN' | 'DRAG_NODE' | 'SELECT' | 'CONNECT' | 'RESIZE_NODE';
+export type DragMode =
+  | "NONE"
+  | "PAN"
+  | "DRAG_NODE"
+  | "SELECT"
+  | "CONNECT"
+  | "RESIZE_NODE";
 
 export interface Point {
   x: number;
