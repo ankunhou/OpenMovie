@@ -326,7 +326,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         filterType === "all" ||
         (filterType === "image" && def.category === "IMAGE") ||
         (filterType === "video" && def.category === "VIDEO") ||
-        (filterType === "chat" && def.category === "CHAT");
+        (filterType === "chat" && def.category === "CHAT") ||
+        (filterType === "audio" && def.category === "AUDIO");
 
       return matchesSearch && matchesType;
     });
@@ -498,7 +499,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div
                 className={`flex p-1 rounded-xl border ${borderColor} ${isDark ? "bg-[#0f0f11]" : "bg-gray-50"}`}
               >
-                {(["all", "image", "video"] as const).map((type) => (
+                {(["all", "image", "video", "chat", "audio"] as const).map((type) => (
                   <button
                     key={type}
                     onClick={() => setFilterType(type)}
@@ -512,7 +513,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       ? "全部"
                       : type === "image"
                         ? "图像"
-                        : "视频"}
+                        : type === "video"
+                          ? "视频"
+                          : type === "chat"
+                            ? "文本"
+                            : "音频"}
                   </button>
                 ))}
               </div>

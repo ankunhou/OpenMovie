@@ -3,31 +3,14 @@ import {
   generateGenericVideo,
   generateVeo3Video,
   generateGrokVideo,
-  generateSoraVideo,
 } from "./veo";
 import { generateMinimaxVideo } from "./minimax";
 import { generateSeedanceVideo } from "./seedance";
 import { generateKlingO1Video, generateKlingStandardVideo } from "./kling";
 import { generateAlibailianVideo } from "./alibailian";
 
-// --- Base Rules ---
 const BASE_RATIOS = ["1:1", "3:4", "4:3", "9:16", "16:9"];
 const EXTENDED_RATIOS = ["1:1", "3:4", "4:3", "9:16", "16:9", "21:9", "9:21"];
-const DURATIONS_STD = ["5s", "10s"];
-const RESOLUTIONS_STD = ["720p", "1080p"];
-
-// --- Helper for Chat-based Video (Doubao/KlingO1) ---
-const generateChatVideo = async (config: ModelConfig, prompt: string) => {
-  const messages = [{ role: "user", content: `Generate a video: ${prompt}` }];
-  const payload = { model: config.modelId, messages, stream: false };
-  const url = constructUrl(config.baseUrl, config.endpoint);
-  const res = await fetchThirdParty(url, "POST", payload, config, {
-    timeout: 600000,
-  });
-  return res.choices?.[0]?.message?.content;
-};
-
-// --- Model Specific Implementations ---
 
 export const Sora2Handler = {
   rules: {
@@ -59,23 +42,17 @@ export const VeoFastHandler = {
     maxInputImages: 3,
   },
   generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    let modelId = "veo3.1"; // Default Text-to-Video (Fast Mode)
+    let modelId = "veo3.1";
     let images = params.inputImages || [];
-
-    // Logic for Veo 3.1 Fast:
-    // Text-to-Video -> veo3.1
-    // Image-to-Video -> veo3.1-fast-components
 
     if (images.length > 0) {
       modelId = "veo3.1-fast-components";
     }
 
-    // Enforce max 3 images
     if (images.length > 3) {
       images = images.slice(0, 3);
     }
 
-    // 使用用户配置的 endpoint，如果是默认值才使用 /v1/video/create
     const endpoint =
       cfg.endpoint && cfg.endpoint !== "/v1/video/create"
         ? cfg.endpoint
@@ -93,22 +70,16 @@ export const VeoProHandler = {
     maxInputImages: 1,
   },
   generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    let modelId = "veo3.1-pro"; // Default Text-to-Video (Pro Mode)
+    let modelId = "veo3.1-pro";
     let images = params.inputImages || [];
-
-    // Logic for Veo 3.1 Pro:
-    // Text-to-Video -> veo3.1-pro
-    // Image-to-Video -> veo3.1-components
 
     if (images.length > 0) {
       modelId = "veo3.1-components";
-      // Enforce max 1 image
       if (images.length > 1) {
         images = [images[0]];
       }
     }
 
-    // 使用用户配置的 endpoint，如果是默认值才使用 /v1/video/create
     const endpoint =
       cfg.endpoint && cfg.endpoint !== "/v1/video/create"
         ? cfg.endpoint
@@ -199,70 +170,9 @@ export const KlingStandardHandler = {
     maxInputImages: 2,
   },
   generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    // Fallback default
     return await generateKlingStandardVideo(
       cfg,
-      "Kling 2.5 Std",
-      prompt,
-      params.aspectRatio,
-      params.duration,
-      params.inputImages,
-      params.isStartEndMode,
-    );
-  },
-};
-
-export const Kling25StdHandler = {
-  ...KlingStandardHandler,
-  generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    return await generateKlingStandardVideo(
-      cfg,
-      "Kling 2.5 Std",
-      prompt,
-      params.aspectRatio,
-      params.duration,
-      params.inputImages,
-      params.isStartEndMode,
-    );
-  },
-};
-
-export const Kling25ProHandler = {
-  ...KlingStandardHandler,
-  generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    return await generateKlingStandardVideo(
-      cfg,
-      "Kling 2.5 Pro",
-      prompt,
-      params.aspectRatio,
-      params.duration,
-      params.inputImages,
-      params.isStartEndMode,
-    );
-  },
-};
-
-export const Kling26ProNSHandler = {
-  ...KlingStandardHandler,
-  generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    return await generateKlingStandardVideo(
-      cfg,
-      "Kling 2.6 ProNS",
-      prompt,
-      params.aspectRatio,
-      params.duration,
-      params.inputImages,
-      params.isStartEndMode,
-    );
-  },
-};
-
-export const Kling26ProYSHandler = {
-  ...KlingStandardHandler,
-  generate: async (cfg: ModelConfig, prompt: string, params: any) => {
-    return await generateKlingStandardVideo(
-      cfg,
-      "Kling 2.6 ProYS",
+      params.modelName || "Kling 2.5 Std",
       prompt,
       params.aspectRatio,
       params.duration,
@@ -328,34 +238,58 @@ export const Grok3Handler = {
   },
 };
 
+const soraFamilyModels = ["Sora 2", "Sora 2 Pro"];
+const veoFastFamilyModels = ["Veo 3.1 Fast", "Veo 3.1", "Veo 3.1 4K", "Veo 3", "Veo 2"];
+const veoProFamilyModels = ["Veo 3.1 Pro", "Veo 2 Pro"];
+const hailuoFamilyModels = ["海螺2.0", "海螺2.3", "海螺2.3 Fast"];
+const klingO1FamilyModels = ["Kling O1", "Kling O1 Std", "Kling O1 Pro"];
+const klingStandardFamilyModels = [
+  "Kling 2.5",
+  "Kling 2.5 Std",
+  "Kling 2.5 Pro",
+  "Kling 1.6",
+  "Kling 1.5",
+  "Kling 1.0",
+  "Kling 3",
+  "Kling 3 Omni",
+  "Runway",
+  "Runway Gen3 Turbo",
+  "Pika",
+  "Pixverse",
+  "Higgsfield",
+  "Higgsfield Turbo",
+  "Higgsfield Lite",
+  "Vidu",
+  "Vidu Q1",
+  "Luma",
+  "Viggle",
+];
+const seedanceFamilyModels = [
+  "即梦 3.5",
+  "即梦 1.0 Pro",
+  "即梦 1.0 Pro Fast",
+  "即梦 1.0 Lite T2V",
+  "即梦 1.0 Lite I2V",
+];
+const wanFamilyModels = [
+  "Wan2.6",
+  "Wan2.6 T2V",
+  "Wan2.6 R2V",
+  "Wan2.5",
+  "Wan2.5 T2V",
+  "Wan2.2 T2V Plus",
+  "Wan2.2 I2V Plus",
+  "Wan2.2 I2V Flash",
+];
+
 export const VIDEO_HANDLERS: Record<string, any> = {
-  "Sora 2": Sora2Handler,
-  "Veo 3.1 Fast": VeoFastHandler,
-  "Veo 3.1 Pro": VeoProHandler,
-  "海螺2.0": HailuoHandler,
-  "海螺2.3": HailuoHandler,
-
-  // Kling O1
-  "Kling O1 Std": KlingO1StdHandler,
-  "Kling O1 Pro": KlingO1ProHandler,
-
-  // Kling 2.5
-  "Kling 2.5 Std": Kling25StdHandler,
-  "Kling 2.5 Pro": Kling25ProHandler,
-
-  // Kling 2.6
-  "Kling 2.6 ProNS": Kling26ProNSHandler,
-  "Kling 2.6 ProYS": Kling26ProYSHandler,
-
-  "即梦 3.5": SeedanceHandler,
-
-  "Wan2.6": WanHandler,
-  "Wan2.5": WanHandler,
-
+  ...Object.fromEntries(soraFamilyModels.map((name) => [name, Sora2Handler])),
+  ...Object.fromEntries(veoFastFamilyModels.map((name) => [name, VeoFastHandler])),
+  ...Object.fromEntries(veoProFamilyModels.map((name) => [name, VeoProHandler])),
+  ...Object.fromEntries(hailuoFamilyModels.map((name) => [name, HailuoHandler])),
+  ...Object.fromEntries(klingO1FamilyModels.map((name) => [name, KlingO1Handler])),
+  ...Object.fromEntries(klingStandardFamilyModels.map((name) => [name, KlingStandardHandler])),
+  ...Object.fromEntries(seedanceFamilyModels.map((name) => [name, SeedanceHandler])),
+  ...Object.fromEntries(wanFamilyModels.map((name) => [name, WanHandler])),
   "Grok video 3": Grok3Handler,
-  Runway: KlingStandardHandler,
-  Pika: KlingStandardHandler,
-  Pixverse: KlingStandardHandler,
-  Higgsfield: KlingStandardHandler,
-  Vidu: KlingStandardHandler,
 };

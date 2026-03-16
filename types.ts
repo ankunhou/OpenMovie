@@ -1,4 +1,6 @@
 export enum NodeType {
+  TEXT_TO_TEXT = "TEXT_TO_TEXT",
+  TEXT_TO_AUDIO = "TEXT_TO_AUDIO",
   TEXT_TO_IMAGE = "TEXT_TO_IMAGE",
   TEXT_TO_VIDEO = "TEXT_TO_VIDEO",
   IMAGE_TO_IMAGE = "IMAGE_TO_IMAGE",
@@ -19,6 +21,8 @@ export interface NodeData {
 
   // State
   prompt?: string;
+  textContent?: string;
+  audioSrc?: string;
   imageSrc?: string; // Result or Input (Active Selection)
   videoSrc?: string; // Result (Active Selection)
   outputArtifacts?: string[]; // History/Batch results

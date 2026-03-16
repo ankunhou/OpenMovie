@@ -250,6 +250,28 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
         <div className="space-y-2">
           <NodeButton
+            icon={Icons.FileText}
+            label="文本"
+            description="文本生成与改写"
+            type={NodeType.TEXT_TO_TEXT}
+            color={
+              isDark
+                ? "bg-amber-500/15 text-amber-400"
+                : "bg-amber-100 text-amber-600"
+            }
+          />
+          <NodeButton
+            icon={Icons.Music}
+            label="音频"
+            description="文本生成音频"
+            type={NodeType.TEXT_TO_AUDIO}
+            color={
+              isDark
+                ? "bg-emerald-500/15 text-emerald-400"
+                : "bg-emerald-100 text-emerald-600"
+            }
+          />
+          <NodeButton
             icon={Icons.Image}
             label="生图"
             description="文本/图片生成图片"

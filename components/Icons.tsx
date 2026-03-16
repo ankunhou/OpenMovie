@@ -62,6 +62,7 @@ import {
   EyeOff,
   RotateCcw,
   Info,
+  Music,
 } from "lucide-react";
 
 export const Icons = {
@@ -126,4 +127,5 @@ export const Icons = {
   EyeOff,
   RotateCcw,
   Info,
+  Music,
 };

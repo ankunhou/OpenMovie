@@ -19,6 +19,7 @@ import {
   KlingStandardHandler,
 } from "./mode/video/configurations";
 import { constructUrl, fetchThirdParty } from "./mode/network";
+import { generateText, generateAudio } from "./mode/textAudio";
 
 // Re-export for UI
 export {
@@ -96,6 +97,22 @@ export const generateImage = async (
     console.error(`Error generating image with ${modelName}`, e);
     throw e;
   }
+};
+
+export const generateTextContent = async (
+  prompt: string,
+  modelName: string = "GPT 4.1",
+): Promise<string> => {
+  const config = getModelConfig(modelName);
+  return await generateText(config, prompt);
+};
+
+export const generateAudioContent = async (
+  prompt: string,
+  modelName: string = "Suno",
+): Promise<string> => {
+  const config = getModelConfig(modelName);
+  return await generateAudio(config, prompt);
 };
 
 export const generateVideo = async (

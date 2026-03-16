@@ -1,5 +1,7 @@
 import React, { memo } from "react";
 import { NodeData, NodeType } from "../../types";
+import { TextToTextNode } from "./TextToTextNode";
+import { TextToAudioNode } from "./TextToAudioNode";
 import { TextToImageNode } from "./TextToImageNode";
 import { TextToVideoNode } from "./TextToVideoNode";
 import { StartEndToVideoNode } from "./StartEndToVideoNode";
@@ -25,6 +27,10 @@ const NodeContentComponent: React.FC<NodeContentProps> = (props) => {
   const { data } = props;
 
   switch (data.type) {
+    case NodeType.TEXT_TO_TEXT:
+      return <TextToTextNode {...props} />;
+    case NodeType.TEXT_TO_AUDIO:
+      return <TextToAudioNode {...props} />;
     case NodeType.TEXT_TO_IMAGE:
       return <TextToImageNode {...props} />;
     case NodeType.TEXT_TO_VIDEO:

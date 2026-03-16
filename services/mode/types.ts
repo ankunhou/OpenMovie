@@ -1,5 +1,7 @@
 export type StrategyType =
   | "CHAT"
+  | "TEXT_GEN"
+  | "AUDIO_GEN"
   | "IMAGE_GEN"
   | "BANANA_EDIT_ASYNC"
   | "VIDEO_GEN_MINIMAX"
@@ -15,7 +17,7 @@ export interface ModelDef {
   id: string;
   name: string;
   type: StrategyType;
-  category: "IMAGE" | "VIDEO";
+  category: "IMAGE" | "VIDEO" | "CHAT" | "AUDIO";
   defaultEndpoint: string;
   defaultQueryEndpoint?: string;
   defaultDownloadEndpoint?: string;

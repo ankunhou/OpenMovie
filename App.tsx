@@ -21,6 +21,8 @@ import {
   generateCreativeDescription,
   generateImage,
   generateVideo,
+  generateTextContent,
+  generateAudioContent,
 } from "./services/geminiService";
 import { storageService } from "./services/storageService";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
@@ -417,6 +419,10 @@ const CanvasWithSidebar: React.FC = () => {
 
     const getDefaultTitle = (t: NodeType) => {
       switch (t) {
+        case NodeType.TEXT_TO_TEXT:
+          return "文本";
+        case NodeType.TEXT_TO_AUDIO:
+          return "音频";
         case NodeType.TEXT_TO_IMAGE:
           return "生图";
         case NodeType.TEXT_TO_VIDEO:
@@ -490,6 +496,10 @@ const CanvasWithSidebar: React.FC = () => {
 
     const getDefaultTitle = (t: NodeType) => {
       switch (t) {
+        case NodeType.TEXT_TO_TEXT:
+          return "文本";
+        case NodeType.TEXT_TO_AUDIO:
+          return "音频";
         case NodeType.TEXT_TO_IMAGE:
           return "生图";
         case NodeType.TEXT_TO_VIDEO:
@@ -790,6 +800,31 @@ const CanvasWithSidebar: React.FC = () => {
         let results: string[] = [];
 
         // Image generation
+        if (node.type === NodeType.TEXT_TO_TEXT) {
+          const textResult = await generateTextContent(
+            node.prompt || "",
+            node.model,
+          );
+          updateNodeData(nodeId, {
+            isLoading: false,
+            textContent: textResult,
+          });
+          return;
+        }
+        if (node.type === NodeType.TEXT_TO_AUDIO) {
+          const audioResult = await generateAudioContent(
+            node.prompt || "",
+            node.model,
+          );
+          updateNodeData(nodeId, {
+            isLoading: false,
+            audioSrc: audioResult,
+            outputArtifacts: audioResult
+              ? [audioResult, ...(node.outputArtifacts || []).filter((a) => a !== audioResult)]
+              : node.outputArtifacts,
+          });
+          return;
+        }
         if (node.type === NodeType.TEXT_TO_IMAGE) {
           results = await generateImage(
             node.prompt || "",
@@ -1644,6 +1679,38 @@ const CanvasWithSidebar: React.FC = () => {
                   className={menuItemClass}
                   onClick={() => {
                     addNode(
+                      NodeType.TEXT_TO_TEXT,
+                      contextMenu.worldX,
+                      contextMenu.worldY,
+                    );
+                    setContextMenu(null);
+                  }}
+                >
+                  <div className="w-5 h-5 rounded bg-amber-500/10 flex items-center justify-center">
+                    <Icons.FileText size={12} className="text-amber-400" />
+                  </div>
+                  <span>文本</span>
+                </button>
+                <button
+                  className={menuItemClass}
+                  onClick={() => {
+                    addNode(
+                      NodeType.TEXT_TO_AUDIO,
+                      contextMenu.worldX,
+                      contextMenu.worldY,
+                    );
+                    setContextMenu(null);
+                  }}
+                >
+                  <div className="w-5 h-5 rounded bg-emerald-500/10 flex items-center justify-center">
+                    <Icons.Music size={12} className="text-emerald-400" />
+                  </div>
+                  <span>音频</span>
+                </button>
+                <button
+                  className={menuItemClass}
+                  onClick={() => {
+                    addNode(
                       NodeType.TEXT_TO_IMAGE,
                       contextMenu.worldX,
                       contextMenu.worldY,
@@ -1714,6 +1781,24 @@ const CanvasWithSidebar: React.FC = () => {
         </div>
 
         <div className={groupLabelClass}>生成</div>
+        <button
+          className={menuItemClass}
+          onClick={() => handleQuickAddNode(NodeType.TEXT_TO_TEXT)}
+        >
+          <div className="w-6 h-6 rounded-md bg-amber-500/10 flex items-center justify-center">
+            <Icons.FileText size={14} className="text-amber-400" />
+          </div>
+          <span>文本</span>
+        </button>
+        <button
+          className={menuItemClass}
+          onClick={() => handleQuickAddNode(NodeType.TEXT_TO_AUDIO)}
+        >
+          <div className="w-6 h-6 rounded-md bg-emerald-500/10 flex items-center justify-center">
+            <Icons.Music size={14} className="text-emerald-400" />
+          </div>
+          <span>音频</span>
+        </button>
         <button
           className={menuItemClass}
           onClick={() => handleQuickAddNode(NodeType.TEXT_TO_IMAGE)}
